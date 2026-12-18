@@ -1,0 +1,19 @@
+version: 2
+repos:
+  # Google's agents-cli skills: scaffold, ADK code, eval, deploy, observability.
+  - repo: https://github.com/google/agents-cli.git
+    revision: e5b94d765ea5e5e5596eb1d6cbfce1ed5d89b30d  # v1.18.1
+    skills:
+      - path: skills
+
+  # Personal conventions catalog: Python tooling and project docs.
+  - repo: https://github.com/tosun-si/skills-core.git
+    revision: fb9c10b3375241238f61a8214dc29df3de6e9df0  # v0.6.0
+    skills:
+      - path: skills/python/python-uv-direnv
+      - path: skills/env/direnv-local-env
+      - path: skills/python/python-pydantic-settings
+      - path: skills/python/python-typing-models
+      - path: skills/python/unit-test-given-when-then
+      - path: skills/meta/agents-md-manager
+      - path: skills/docs/readme-manager
