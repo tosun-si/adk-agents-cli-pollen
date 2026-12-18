@@ -20,7 +20,7 @@
 
 ## 4. Building the agent in Antigravity
 
-<!-- ADK + MCP Toolbox (BigQuery) on fifa_world_cup_2026.
+<!-- ADK + the managed BigQuery MCP server on fifa_world_cup_2026. Let the adk-code skill propose the wiring.
      workflow → scaffold → adk-code → eval. The agent writes its own SQL (contrast with the CA article). -->
 
 ## 5. Upgrading on purpose

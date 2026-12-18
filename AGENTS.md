@@ -9,7 +9,7 @@
 
 - **Domain**: blog article (GDE community) + companion code
 - **Project**: adk-agents-cli-pollen
-- **Purpose**: build an ADK agent querying the 2026 World Cup data in BigQuery through MCP Toolbox, guided by the agents-cli skills and a conventions catalog, both pinned to a commit with pollen
+- **Purpose**: build an ADK agent querying the 2026 World Cup data in BigQuery through the Google-managed BigQuery MCP server, guided by the agents-cli skills and a conventions catalog, both pinned to a commit with pollen
 - **Repo layout**: standalone repo; the article lives in `article/`
 
 ## Conventions — source of truth (referenced, NOT copied)
@@ -29,7 +29,7 @@ This repo follows these catalog skills. Change a convention there, not here:
 - **Service accounts**: none yet
 - **Non-obvious decisions**:
   - Skills come only from `pollen.yaml` (commit-pinned) → `pollen update`. Never run `agents-cli setup` / `agents-cli update`, never commit `.claude/skills/` or `.agents/skills/`, never edit a deployed skill.
-  - Data: dataset `fifa_world_cup_2026` (built by the sibling repo `adk-a2ui-copilotkit/data/`), read through MCP Toolbox for Databases (BigQuery). A mock is allowed in tests and evals only, never in the demo.
+  - Data: dataset `fifa_world_cup_2026` (built by the sibling repo `adk-a2ui-copilotkit/data/`), read through the Google-managed BigQuery MCP server (read-only tools, no tool-name prefix), not MCP Toolbox. A mock is allowed in tests and evals only, never in the demo.
   - No frontend: the article is about the toolchain, the agent stays minimal.
 
 ## Docs in sync

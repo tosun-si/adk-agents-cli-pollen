@@ -1,6 +1,6 @@
 # adk-agents-cli-pollen
 
-An ADK agent that answers questions on the 2026 World Cup from BigQuery through MCP Toolbox, built with the agents-cli skills and a conventions catalog, both pinned to a commit with pollen.
+An ADK agent that answers questions on the 2026 World Cup from BigQuery through the Google-managed BigQuery MCP server, built with the agents-cli skills and a conventions catalog, both pinned to a commit with pollen.
 
 ## Description
 
