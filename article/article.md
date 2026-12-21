@@ -1,4 +1,4 @@
-# Pin your agent's skills to a commit: building an ADK agent with agents-cli, Antigravity and pollen
+# Pin your coding agent's skills to a commit: ADK, agents-cli, Antigravity and pollen
 
 Google's [agents-cli](https://github.com/google/agents-cli) turns any coding agent into
 an ADK expert: seven Agent Skills that teach it how to plan, scaffold, write, evaluate,

@@ -1,5 +1,5 @@
 ---
-title: "Pin your agent's skills to a commit: building an ADK agent with agents-cli, Antigravity and pollen"
+title: "Pin your coding agent's skills to a commit: ADK, agents-cli, Antigravity and pollen"
 published: false
 description: Agent Skills are supply chain. Build an ADK agent on BigQuery with the agents-cli skills in Antigravity, and pin them to a commit with pollen.
 tags: ai, googlecloud, security, python
