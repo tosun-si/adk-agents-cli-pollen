@@ -17,7 +17,7 @@ The article draft is in [`article/article.md`](article/article.md). The companio
 
 ### Prerequisites
 
-- [pollen](https://github.com/groupbees/pollen) ≥ 0.8.0
+- [pollen](https://github.com/groupbees/pollen) ≥ 0.9.0
 - [uv](https://docs.astral.sh/uv/)
 - `gcloud` with Application Default Credentials, and read access to the `fifa_world_cup_2026` BigQuery dataset
 
@@ -41,6 +41,12 @@ Check that every source is pinned to a full commit SHA (offline, CI-friendly):
 
 ```bash
 pollen validate --config-only --pinned
+```
+
+Also verify online that each commit matches the release tag in its `# vX.Y.Z` comment (or sits on a tag/branch upstream):
+
+```bash
+pollen validate --pinned
 ```
 
 See whether a source has a newer release:

@@ -342,9 +342,29 @@ modified `SKILL.md`, and opens a pull request on your repository:
 ```
 
 The SHA is valid, the comment is reassuring, and the commit is served by
-`github.com/google/agents-cli`. [TBD, once shipped: pollen checks that a pinned commit is
-the commit of a release tag of the upstream repository, and that the `# vX.Y.Z` comment
-names that tag — show the error on this pull request.]
+`github.com/google/agents-cli`. Since `pollen 0.9.0`, running `pollen validate --pinned`
+(without `--config-only`) verifies that each pinned commit actually matches the release
+tag named in its `# vX.Y.Z` comment — or, when there is no version comment, sits on a
+tag or branch of the upstream repository (unless `--allow-unpublished-revision` is
+passed).
+
+Reproduced against `google/agents-cli` with a valid commit (`0a7dacd8`, which is
+`v1.18.0`) mislabeled `# v1.18.1`:
+
+```bash
+pollen validate --pinned -c pollen-wrong-sha.yaml
+```
+
+```text
+Error: pollen-wrong-sha.yaml
+
+Caused by:
+    0: cannot make https://github.com/google/agents-cli.git@0a7dacd87a6785c8b842f3edf3110af2bccf256c available
+    1: https://github.com/google/agents-cli.git: `revision: 0a7dacd87a6785c8b842f3edf3110af2bccf256c` says `v1.18.1`, but `v1.18.1` is commit e5b94d765ea5e5e5596eb1d6cbfce1ed5d89b30d; pin the commit of the release you mean (`pollen autoupdate --freeze` writes it), or correct the comment
+```
+
+And if the comment names a tag that does not exist upstream (`# v1.18.2`), `pollen`
+rejects it the same way (`has no such tag; pin the commit of one of its releases ...`).
 
 ## 7. Takeaways
 
