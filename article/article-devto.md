@@ -407,8 +407,8 @@ other teams find it — and issues and feedback are just as welcome.
 
 If you enjoyed this article, follow me for more content on AI agents, Google Cloud, Software, DevOps, Tech and data engineering:
 
-- [dev.to](https://dev.to/mazlum_tosun)
-- [Medium](https://medium.com/@mazlum.tosun)
-- [YouTube](https://bit.ly/gcp-learning-mazlum-gb)
-- [X](https://x.com/MazlumTosun3)
 - [LinkedIn](https://www.linkedin.com/in/mazlum-tosun-900b1812)
+- [YouTube](https://bit.ly/gcp-learning-mazlum-gb)
+- [Medium](https://medium.com/@mazlum.tosun)
+- [dev.to](https://dev.to/mazlum_tosun)
+- [X (Twitter)](https://x.com/MazlumTosun3)
