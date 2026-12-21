@@ -393,6 +393,9 @@ rejects it the same way (`has no such tag; pin the commit of one of its releases
 Next in the series: the same agent, with the semantics moved out of the prompt into a
 Conversational Analytics data agent.
 
+If pollen solves a problem you have, a ⭐ on [GitHub](https://github.com/groupbees/pollen) helps
+other teams find it — and issues and feedback are just as welcome.
+
 ## Resources
 
 - Companion repository: [tosun-si/adk-agents-cli-pollen](https://github.com/tosun-si/adk-agents-cli-pollen)
