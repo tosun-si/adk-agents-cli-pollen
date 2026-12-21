@@ -17,7 +17,7 @@ This article builds a small ADK agent on the 2026 World Cup data in BigQuery, gu
 the agents-cli skills, and shows how [pollen](https://github.com/groupbees/pollen) pins
 them to a commit next to your own conventions.
 
-> Disclosure: I am the author of pollen.
+> Disclosure: I am a co-author of pollen.
 
 ## 1. Skills are supply chain
 
