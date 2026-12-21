@@ -19,6 +19,10 @@ them to a commit next to your own conventions.
 
 > Disclosure: I am a co-author of pollen.
 
+![Architecture: the skills pinned with pollen at dev time, and the World Cup agent at run time](images/architecture.png)
+
+*Dev time: pollen deploys the commit-pinned skills that Antigravity follows to generate the agent. Run time: the ADK agent queries BigQuery through the managed BigQuery MCP server, with read-only tools.*
+
 ## 1. Skills are supply chain
 
 The threat model is short:
