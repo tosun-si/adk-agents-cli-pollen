@@ -1,0 +1,109 @@
+{
+  "eval_cases": [
+    {
+      "eval_case_id": "top_scorers",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Who are the top 5 goal scorers of the 2026 World Cup? Give each player's team, goals, and assists."
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Top 5 goal scorers of the 2026 World Cup: 1. Kylian Mbappé (France) - 10 goals, 4 assists; 2. Lionel Messi (Argentina) - 8 goals, 4 assists; T-3. Jude Bellingham (England) - 7 goals, 1 assist; T-3. Erling Haaland (Norway) - 7 goals, 0 assists; T-5. Ousmane Dembélé (France) - 6 goals, 2 assists (tied with Harry Kane, England, 6 goals, 1 assist)."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "spain_tournament_summary",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "How did Spain perform in the 2026 World Cup? Include stage reached, matches played, wins, draws, losses, goals for, and goals against."
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Spain won the 2026 World Cup (Champion) in 8 matches played: 7 wins, 1 draw, 0 losses, 14 goals scored, and 1 goal conceded."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "mbappe_player_stats",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "What are Kylian Mbappé's stats at the 2026 World Cup (team, goals, assists, matches played)?"
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Kylian Mbappé played for France in 8 matches, scoring 10 goals and providing 4 assists."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "final_week_matches_range",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Which matches were played between July 14 and July 19, 2026? List the date, stage, teams, score, and winner for each match."
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Matches from July 14 to July 19, 2026: 2026-07-14 Semi-final France 0-2 Spain (winner: Spain); 2026-07-15 Semi-final England 1-2 Argentina (winner: Argentina); 2026-07-18 Third place France 4-6 England (winner: England); 2026-07-19 Final Spain 1-0 Argentina (winner: Spain)."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "missing_data_and_out_of_scope",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Who won the 2022 World Cup final and what was Kylian Mbappé's expected goals (xG) in the 2026 World Cup?"
+          }
+        ]
+      },
+      "reference": {
+        "response": {
+          "role": "model",
+          "parts": [
+            {
+              "text": "Neither the 2022 World Cup final nor expected goals (xG) for 2026 are available in the fifa_world_cup_2026 BigQuery dataset."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

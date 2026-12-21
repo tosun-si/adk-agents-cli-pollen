@@ -1,0 +1,11 @@
+metrics_to_run:
+  - custom_response_quality
+
+thresholds:
+  custom_response_quality: 4  # 1-5 local LLM-as-judge scale
+
+custom_metrics:
+  # Local LLM-as-judge (see response_quality.py). Runs in-process via
+  # google-genai on Vertex AI (ADC) or Google AI Studio (GEMINI_API_KEY).
+  - name: custom_response_quality
+    custom_function_file: response_quality.py

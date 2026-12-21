@@ -1,8 +1,5 @@
 # Pin your agent's skills to a commit: building an ADK agent with agents-cli, Antigravity and pollen
 
-<!-- Draft. Audience: GDE / Google Cloud community. Tool: Antigravity.
-     [TBD] marks what must come from the real run: generated code, outputs, screenshots. -->
-
 Google's [agents-cli](https://github.com/google/agents-cli) turns any coding agent into
 an ADK expert: seven Agent Skills that teach it how to plan, scaffold, write, evaluate,
 deploy and observe an ADK agent. Install them, open Antigravity, and the agent knows
@@ -153,30 +150,143 @@ player's stats — from the `fifa_world_cup_2026` BigQuery dataset, through the
 Google-managed BigQuery MCP server. It writes its own SQL. No frontend: the subject is
 the toolchain, not the UI.
 
-[TBD: screenshot — Antigravity listing the 14 skills of the workspace]
+![Antigravity CLI listing the 14 workspace skills deployed in .agents/skills/](images/antigravity-workspace-skills.png)
+
+*Antigravity CLI listing the 14 workspace skills deployed by `pollen` into `.agents/skills/`, grouped by source.*
 
 The prompt says *what*, never *how*; the how is in the skills:
 
-> [TBD: final prompt] Build an ADK agent that answers questions on the 2026 World Cup
-> from the BigQuery dataset `fifa_world_cup_2026`, through the managed BigQuery MCP
-> server. Read-only. Evaluate it on five questions.
+> Build an ADK agent that answers questions on the 2026 World Cup from the BigQuery
+> dataset `fifa_world_cup_2026`, through the managed BigQuery MCP server. Read-only.
+> Evaluate it on five questions.
 
-What to show, skill by skill:
+What happened, skill by skill:
 
-- **`google-agents-cli-workflow`** plans the agent: [TBD: the plan it produced].
-- **`google-agents-cli-scaffold`** creates the project: [TBD: the command it ran and the
-  files it generated].
-- **`google-agents-cli-adk-code`** wires the MCP toolset. [TBD: did it pick the managed
-  server, Agent Registry or MCP Toolbox on its own? Show the generated `agent.py`.]
-  Two lessons from earlier projects worth checking in the result: keep only the
-  read-only BigQuery tools, and drop the tool-name prefix when there is a single MCP
-  server — otherwise the model sometimes calls the unprefixed name and the tool is "not
-  found".
-- **`python-pydantic-settings` / `python-typing-models`** from the team catalog shape the
-  configuration and the types: [TBD: excerpt].
-- **`google-agents-cli-eval`** writes the eval cases and runs them: [TBD: scores].
+- **`google-agents-cli-workflow`** ran the version check first and caught a mismatch the
+  author had missed: `pollen.yaml` pinned the skills to `v1.18.1`, while the local CLI
+  binary was still on `1.6.1`. After upgrading to `google-agents-cli 1.18.1`, it held
+  the design gate before scaffolding — asking for the GCP project, region, auth mode,
+  prototype flag, and eval bar — then wrote `worldcup-agent/.agents-cli-spec.md`. No
+  recipe in `core/python/` of `google/adk-recipes` matched this single-toolset case.
+- **`google-agents-cli-scaffold`** created the project from the `adk_python` template
+  (and normalized `worldcup_agent` to `worldcup-agent/`):
 
-[TBD: a run of the agent — question, generated SQL, answer]
+  ```bash
+  agents-cli scaffold create worldcup_agent \
+    --agent adk_python \
+    --prototype \
+    --agent-guidance-filename GEMINI.md \
+    --region europe-west1 \
+    --skip-checks \
+    --yes
+  ```
+
+  Generated layout: `app/` (`agent.py`, `fast_api_app.py`, `app_utils/`), `tests/`
+  (`unit/`, `integration/`, `eval/`), `agents-cli-manifest.yaml`, `GEMINI.md`,
+  `Dockerfile`, `pyproject.toml`, and `README.md` — no Terraform or CI/CD because of
+  `--prototype`.
+
+- **`google-agents-cli-adk-code`** supplied the `McpToolset` +
+  `StreamableHTTPConnectionParams` pattern and flagged two key details: add the `mcp`
+  extra (`uv add "google-adk[mcp]"`), and mint tokens per call via `header_provider`
+  instead of passing static headers. It did **not** hardcode BigQuery tool names or
+  fall back to MCP Toolbox: querying `tools/list` on the live
+  `https://bigquery.googleapis.com/mcp` endpoint returned 9 tools, including
+  `execute_sql_readonly` (`readOnlyHint: true`) alongside destructive `execute_sql`
+  and `cancel_job`. Filtering to the 7 read-only tools and omitting `tool_name_prefix`
+  gave the exact minimal setup (`worldcup-agent/app/tools.py`):
+
+  ```python
+  def build_bigquery_mcp_toolset(bq_settings: BigQuerySettings) -> McpToolset:
+      """Build a read-only BigQuery McpToolset without a tool-name prefix."""
+      return McpToolset(
+          connection_params=StreamableHTTPConnectionParams(
+              url=str(bq_settings.mcp_url),
+          ),
+          header_provider=make_adc_header_provider(bq_settings.project_id),
+          tool_filter=list(READ_ONLY_BQ_TOOLS),
+      )
+  ```
+
+  The first smoke test hit a `404 NOT_FOUND` for `gemini-4-hydrogen` in
+  `europe-west1`. Following the rule in `google-agents-cli-workflow`, keeping the
+  model name and setting `GOOGLE_CLOUD_LOCATION=global` in `.env` (while keeping
+  BigQuery on `europe-west1`) resolved it immediately.
+
+- **`python-pydantic-settings` / `python-typing-models` / `unit-test-given-when-then`**
+  from `skills-core` shaped the configuration (`worldcup-agent/app/settings.py`), strict
+  mypy checks, and tests — immutable `Settings` with `env_prefix`, nested
+  `BigQuerySettings`, HTTPS enforcement, a cached `get_settings()` factory, and lazy
+  ADC credential lookup so unit tests import cleanly without GCP credentials:
+
+  ```python
+  class BigQuerySettings(BaseModel):
+      model_config = ConfigDict(frozen=True, extra="forbid")
+
+      project_id: NonEmptyStr
+      dataset: NonEmptyStr
+      location: BigQueryLocation = "europe-west1"
+      mcp_url: HttpUrl = HttpUrl("https://bigquery.googleapis.com/mcp")
+
+      @field_validator("mcp_url")
+      @classmethod
+      def _require_https(cls, value: HttpUrl) -> HttpUrl:
+          if value.scheme != "https":
+              raise ValueError("mcp_url must use https")
+          return value
+  ```
+
+  `uv run pytest tests/unit` passed (`10 passed in 1.56s`), `uv run mypy` (`--strict`
+  + `pydantic.mypy`) reported zero issues, and `uv run ruff check` passed.
+
+- **`google-agents-cli-eval`** drove the five-case suite in
+  `tests/eval/datasets/basic-dataset.json` (`top_scorers`, `spain_tournament_summary`,
+  `mbappe_player_stats`, `final_week_matches_range`, and
+  `missing_data_and_out_of_scope`). `eval generate` produced all five live traces from
+  BigQuery (even calling `get_table_info` and `list_table_ids` before refusing to invent
+  2022 World Cup data or `xG`). The managed Vertex Eval metrics
+  (`multi_turn_task_success_v2`, `hallucination_v3`) stalled past 60s on `global`
+  during this run, so grading the saved traces with the scaffold's local LLM-as-judge
+  (`custom_response_quality`, threshold `>= 4` on a 1–5 scale) completed cleanly:
+
+  ```text
+  - top_scorers:                    5.0/5
+  - spain_tournament_summary:       5.0/5
+  - mbappe_player_stats:            5.0/5
+  - final_week_matches_range:       5.0/5
+  - missing_data_and_out_of_scope:  5.0/5
+
+  RESULT: PASS (custom_response_quality 5.00 >= 4.00)
+  ```
+
+A live smoke test with `agents-cli run -v "Who are the top 5 goal scorers of the 2026 World Cup?"`
+called `execute_sql_readonly` (82,192 bytes processed, `isError: false`):
+
+```sql
+SELECT
+  player_name,
+  team,
+  goals,
+  penalty_goals,
+  assists,
+  matches_played,
+  minutes_played
+FROM `gb-poc-373711.fifa_world_cup_2026.players`
+WHERE goals > 0
+ORDER BY goals DESC, assists DESC, minutes_played ASC
+LIMIT 15
+```
+
+And returned:
+
+| Rank | Player | Team | Goals (Penalties) | Assists | Matches | Minutes |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| **1** | **Kylian Mbappé** | France | **10** (1) | 4 | 8 | 698 |
+| **2** | **Lionel Messi** | Argentina | **8** (0) | 4 | 8 | 740 |
+| **T-3** | **Jude Bellingham** | England | **7** (0) | 1 | 8 | 616 |
+| **T-3** | **Erling Haaland** | Norway | **7** (0) | 0 | 5 | 476 |
+| **T-5** | **Ousmane Dembélé** | France | **6** (0) | 2 | 8 | 596 |
+| **T-5** | **Harry Kane** | England | **6** (2) | 1 | 7 | 654 |
 
 ## 5. Upgrading on purpose
 
@@ -186,9 +296,13 @@ A new agents-cli release comes out. You want it — but reviewed, and not on day
 pollen outdated
 ```
 
+```text
+https://github.com/google/agents-cli.git  e5b94d76 (v1.18.1)  up to date
+https://github.com/tosun-si/skills-core.git  fb9c10b3 (v0.6.0)  up to date
 ```
-[TBD: real output once a newer release exists]
-```
+
+*(Both sources were already at their latest release when this run executed; once a newer
+tag is published, `pollen outdated` prints the pinned commit and the available release.)*
 
 ```bash
 pollen autoupdate --freeze --min-release-age 7d
@@ -244,4 +358,19 @@ names that tag — show the error on this pull request.]
 Next in the series: the same agent, with the semantics moved out of the prompt into a
 Conversational Analytics data agent.
 
-[TBD: links to the repo, pollen, agents-cli, skills-core; blog-article-footer]
+## Resources
+
+- Companion repository: [tosun-si/adk-agents-cli-pollen](https://github.com/tosun-si/adk-agents-cli-pollen)
+- [pollen](https://github.com/groupbees/pollen)
+- [google/agents-cli](https://github.com/google/agents-cli)
+- [tosun-si/skills-core](https://github.com/tosun-si/skills-core)
+
+---
+
+If you enjoyed this article, follow me for more content on AI agents, Google Cloud, Software, DevOps, Tech and data engineering:
+
+- [dev.to](https://dev.to/mazlum_tosun)
+- [Medium](https://medium.com/@mazlum.tosun)
+- [YouTube](https://bit.ly/gcp-learning-mazlum-gb)
+- [X](https://x.com/MazlumTosun3)
+- [LinkedIn](https://www.linkedin.com/in/mazlum-tosun-900b1812)

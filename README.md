@@ -11,7 +11,7 @@ Companion code of a blog article for the Google Developer Experts community. The
 
 Both are declared in [`pollen.yaml`](pollen.yaml) and pinned to the commit of a release, instead of being installed by `agents-cli setup` or vendored in the repo.
 
-The article draft is in [`article/article.md`](article/article.md).
+The article draft is in [`article/article.md`](article/article.md). The companion ADK agent lives in [`worldcup-agent/`](worldcup-agent/README.md).
 
 ## Getting started
 
